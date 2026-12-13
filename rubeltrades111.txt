@@ -1,0 +1,1073 @@
+```html
+<!DOCTYPE html>
+<html lang="bn" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>রুবেল ট্রেডার্স | কীটনাশক ও রাসায়নিক সার বিক্রয় কেন্দ্র</title>
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Hind Siliguri & Noto Sans Bengali for crisp Bangla typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Hind Siliguri"', '"Noto Sans Bengali"', 'sans-serif'],
+                    },
+                    colors: {
+                        agro: {
+                            dark: '#14532d',     /* গাঢ় সবুজ */
+                            primary: '#166534',  /* কৃষি সবুজ */
+                            light: '#dcfce7',    /* হালকা সবুজ */
+                            gold: '#f59e0b',     /* সোনালি */
+                            amber: '#d97706',    /* গাঢ় সোনালি */
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Hind Siliguri', 'Noto Sans Bengali', sans-serif;
+        }
+        /* কাস্টম স্ক্রলবার */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #166534;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #14532d;
+        }
+        .hero-pattern {
+            background-color: #14532d;
+            background-image: radial-gradient(rgba(245, 158, 11, 0.15) 1px, transparent 1px);
+            background-size: 24px 24px;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased flex flex-col min-h-screen">
+
+    <!-- টোস্ট নোটিফিকেশন বক্স (Alert-এর পরিবর্তে ব্যবহারের জন্য) -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- কাস্টম কনফার্মেশন মডাল (Confirm-এর পরিবর্তে ব্যবহারের জন্য) -->
+    <div id="confirm-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-100 transform transition-all">
+            <div class="flex items-center gap-3 text-amber-600 mb-3">
+                <div class="w-10 h-10 rounded-full bg-amber-100 flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-triangle-exclamation text-lg"></i>
+                </div>
+                <h3 id="confirm-title" class="text-xl font-bold text-slate-900">নিশ্চিত করুন</h3>
+            </div>
+            <p id="confirm-message" class="text-slate-600 mb-6 text-base leading-relaxed">আপনি কি নিশ্চিতভাবে এই কাজটি করতে চান?</p>
+            <div class="flex justify-end gap-3">
+                <button id="confirm-cancel-btn" class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 font-medium hover:bg-slate-100 transition">বাতিল</button>
+                <button id="confirm-ok-btn" class="px-5 py-2.5 rounded-xl bg-red-600 text-white font-semibold hover:bg-red-700 transition shadow-sm">হ্যাঁ, নিশ্চিত</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== নেভিগেশন বার (Sticky Navbar) ==================== -->
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16 md:h-20">
+                
+                <!-- ব্র্যান্ড লোগো ও নাম -->
+                <a href="#" onclick="switchView('customer')" class="flex items-center gap-3 group">
+                    <div class="w-10 h-10 md:w-12 md:h-12 rounded-xl bg-gradient-to-br from-agro-dark to-agro-primary flex items-center justify-center text-amber-400 shadow-md group-hover:scale-105 transition">
+                        <i class="fa-solid fa-seedling text-xl md:text-2xl"></i>
+                    </div>
+                    <div>
+                        <span class="block text-xl md:text-2xl font-bold text-agro-dark tracking-tight leading-none">রুবেল ট্রেডার্স</span>
+                        <span class="block text-xs md:text-sm text-amber-700 font-medium mt-0.5">কীটনাশক ও রাসায়নিক সার</span>
+                    </div>
+                </a>
+
+                <!-- ডেস্কটপ মেনু -->
+                <nav id="desktop-nav" class="hidden md:flex items-center gap-7 font-medium text-slate-700">
+                    <a href="#home" onclick="navigateCustomerSection('home')" class="hover:text-agro-primary transition py-2">হোম</a>
+                    <a href="#products" onclick="navigateCustomerSection('products')" class="hover:text-agro-primary transition py-2">পণ্যসমূহ</a>
+                    <a href="#order-section" onclick="navigateCustomerSection('order-section')" class="hover:text-agro-primary transition py-2">অর্ডার করুন</a>
+                    <a href="#about" onclick="navigateCustomerSection('about')" class="hover:text-agro-primary transition py-2">আমাদের সম্পর্কে</a>
+                    <a href="#contact" onclick="navigateCustomerSection('contact')" class="hover:text-agro-primary transition py-2">যোগাযোগ</a>
+                </nav>
+
+                <!-- ডানপাশের অ্যাকশন বাটন -->
+                <div class="flex items-center gap-2 sm:gap-3">
+                    <!-- কাস্টমার ভিউতে ফিরে যাওয়ার বাটন (শুধু অ্যাডমিন ভিউতে দেখাবে) -->
+                    <button id="back-to-shop-btn" onclick="switchView('customer')" class="hidden items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-sm transition">
+                        <i class="fa-solid fa-store text-agro-primary"></i>
+                        <span>দোকান দেখুন</span>
+                    </button>
+
+                    <!-- অ্যাডমিন লগইন / ড্যাশবোর্ড বাটন -->
+                    <button id="nav-admin-btn" onclick="handleAdminNavClick()" class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-agro-dark hover:bg-agro-primary text-white font-semibold text-sm shadow-sm transition">
+                        <i class="fa-solid fa-user-shield text-amber-400"></i>
+                        <span id="nav-admin-text">Admin Login</span>
+                    </button>
+
+                    <!-- মোবাইল হ্যামবার্গার বাটন -->
+                    <button id="mobile-menu-btn" onclick="toggleMobileMenu()" class="md:hidden p-2.5 rounded-xl text-slate-700 hover:bg-slate-100 focus:outline-none" aria-label="মেনু খুলুন">
+                        <i class="fa-solid fa-bars text-xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- মোবাইল ড্রপডাউন মেনু -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-t border-slate-100 px-4 pt-2 pb-4 space-y-1 shadow-lg">
+            <a href="#home" onclick="navigateCustomerSection('home'); toggleMobileMenu();" class="block px-3 py-2.5 rounded-xl text-base font-medium text-slate-700 hover:bg-agro-light hover:text-agro-dark">হোম</a>
+            <a href="#products" onclick="navigateCustomerSection('products'); toggleMobileMenu();" class="block px-3 py-2.5 rounded-xl text-base font-medium text-slate-700 hover:bg-agro-light hover:text-agro-dark">পণ্যসমূহ</a>
+            <a href="#order-section" onclick="navigateCustomerSection('order-section'); toggleMobileMenu();" class="block px-3 py-2.5 rounded-xl text-base font-medium text-slate-700 hover:bg-agro-light hover:text-agro-dark">অর্ডার করুন</a>
+            <a href="#about" onclick="navigateCustomerSection('about'); toggleMobileMenu();" class="block px-3 py-2.5 rounded-xl text-base font-medium text-slate-700 hover:bg-agro-light hover:text-agro-dark">আমাদের সম্পর্কে</a>
+            <a href="#contact" onclick="navigateCustomerSection('contact'); toggleMobileMenu();" class="block px-3 py-2.5 rounded-xl text-base font-medium text-slate-700 hover:bg-agro-light hover:text-agro-dark">যোগাযোগ</a>
+        </div>
+    </header>
+
+    <!-- ==================== ১. কাস্টমার / কৃষক পাবলিক ভিউ ==================== -->
+    <main id="customer-view" class="flex-grow">
+        
+        <!-- হিরো সেকশন (Hero Section) -->
+        <section id="home" class="hero-pattern text-white relative overflow-hidden">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 md:py-24 relative z-10">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+                    <div class="lg:col-span-7 space-y-6">
+                        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300 text-sm font-medium">
+                            <i class="fa-solid fa-certificate"></i>
+                            <span>সরকার অনুমোদিত ও ১০০% ভেজালমুক্ত কৃষি উপকরণ</span>
+                        </div>
+                        <h1 class="text-3xl sm:text-4xl lg:text-5xl font-bold leading-tight text-white">
+                            ফসলের সুস্থতা ও <span class="text-amber-400">অধিক ফলনের</span> বিশ্বস্ত সঙ্গী
+                        </h1>
+                        <p class="text-base sm:text-lg text-slate-200 leading-relaxed max-w-2xl">
+                            <strong class="text-white">রুবেল ট্রেডার্স</strong>-এ পাচ্ছেন সকল প্রকার অনুমোদিত রাসায়নিক সার, কার্যকরী কীটনাশক, ছত্রাকনাশক ও জৈব সার। সঠিক মাত্রা ও ফসলের রোগবালাই দমনে অভিজ্ঞ পরামর্শের জন্য আমরা সবসময় কৃষক ভাইদের পাশে আছি।
+                        </p>
+                        <div class="flex flex-wrap gap-4 pt-2">
+                            <a href="#products" class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-base shadow-lg shadow-amber-500/20 transition transform hover:-translate-y-0.5">
+                                <i class="fa-solid fa-basket-shopping"></i>
+                                <span>পণ্য দেখুন</span>
+                            </a>
+                            <a href="#order-section" class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/25 font-semibold text-base backdrop-blur-sm transition">
+                                <i class="fa-solid fa-phone-volume text-amber-400"></i>
+                                <span>সরাসরি অর্ডার করুন</span>
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- ডানপাশের হাইলাইট কার্ড -->
+                    <div class="lg:col-span-5">
+                        <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-6 sm:p-8 shadow-2xl space-y-5">
+                            <div class="flex items-center justify-between border-b border-white/15 pb-4">
+                                <div>
+                                    <p class="text-amber-300 text-sm font-medium">প্রোপ্রাইটর</p>
+                                    <h2 class="text-xl font-bold text-white">মোঃ রুবেল</h2>
+                                </div>
+                                <div class="w-12 h-12 rounded-xl bg-amber-500/20 flex items-center justify-center text-amber-400 text-2xl">
+                                    <i class="fa-solid fa-wheat-awn"></i>
+                                </div>
+                            </div>
+                            <ul class="space-y-3.5 text-sm sm:text-base text-slate-100">
+                                <li class="flex items-start gap-3">
+                                    <i class="fa-solid fa-circle-check text-amber-400 mt-1"></i>
+                                    <span>ন্যায্য মূল্যে সরকারি ও অনুমোদিত কোম্পানির সার ও কীটনাশক</span>
+                                </li>
+                                <li class="flex items-start gap-3">
+                                    <i class="fa-solid fa-circle-check text-amber-400 mt-1"></i>
+                                    <span>ধান, সবজি, আলু, আম ও সকল মৌসুমি ফসলের বালাইনাশক সমাধান</span>
+                                </li>
+                                <li class="flex items-start gap-3">
+                                    <i class="fa-solid fa-circle-check text-amber-400 mt-1"></i>
+                                    <span>অনলাইনে বুকিং দিয়ে দোকান থেকে দ্রুত সংগ্রহ বা ডেলিভারি সুবিধা</span>
+                                </li>
+                            </ul>
+                            <div class="pt-2">
+                                <a href="tel:01700000000" class="flex items-center justify-center gap-2 w-full py-3 rounded-xl bg-emerald-800/80 hover:bg-emerald-700 border border-emerald-500/40 text-white font-semibold transition">
+                                    <i class="fa-solid fa-phone text-amber-400"></i>
+                                    <span>জরুরি পরামর্শ: ০১৭০০-০০০০০০</span>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- পণ্য প্রদর্শনী সেকশন (Products Grid & Filter) -->
+        <section id="products" class="py-14 md:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-2xl mx-auto mb-10">
+                <span class="text-sm font-bold uppercase tracking-wider text-amber-600 bg-amber-50 px-3 py-1 rounded-full border border-amber-200">আমাদের পণ্যসম্ভার</span>
+                <h2 class="text-2xl sm:text-3xl md:text-4xl font-bold text-slate-900 mt-3">সার ও কীটনাশকের তালিকা</h2>
+                <p class="text-slate-600 mt-2 text-base">ক্যাটাগরি নির্বাচন করুন অথবা পণ্যের নাম ও ফসলের সমস্যা লিখে খুঁজুন</p>
+            </div>
+
+            <!-- ফিল্টার এবং সার্চ বার -->
+            <div class="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-200 mb-8 flex flex-col lg:flex-row justify-between items-stretch lg:items-center gap-4">
+                
+                <!-- ক্যাটাগরি ফিল্টার বাটন -->
+                <div id="category-filters" class="flex flex-wrap gap-2">
+                    <button onclick="setCategoryFilter('সব পণ্য')" data-cat="সব পণ্য" class="cat-btn active px-4 py-2 rounded-xl text-sm font-semibold bg-agro-dark text-white transition">সব পণ্য</button>
+                    <button onclick="setCategoryFilter('রাসায়নিক সার')" data-cat="রাসায়নিক সার" class="cat-btn px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">রাসায়নিক সার</button>
+                    <button onclick="setCategoryFilter('কীটনাশক')" data-cat="কীটনাশক" class="cat-btn px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">কীটনাশক</button>
+                    <button onclick="setCategoryFilter('ছত্রাকনাশক')" data-cat="ছত্রাকনাশক" class="cat-btn px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">ছত্রাকনাশক</button>
+                    <button onclick="setCategoryFilter('জৈব সার')" data-cat="জৈব সার" class="cat-btn px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">জৈব সার</button>
+                </div>
+
+                <!-- সার্চ ইনপুট -->
+                <div class="relative w-full lg:w-80">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                    <input type="text" id="product-search" oninput="renderCustomerProducts()" placeholder="পণ্যের নাম বা ফসলের রোগ লিখুন..." class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 focus:border-agro-primary focus:ring-2 focus:ring-agro-primary/20 outline-none text-sm">
+                </div>
+            </div>
+
+            <!-- প্রোডাক্ট গ্রিড -->
+            <div id="products-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- জাভাস্ক্রিপ্ট দিয়ে কার্ডগুলো এখানে রেন্ডার হবে -->
+            </div>
+
+            <!-- কোনো পণ্য না পাওয়া গেলে মেসেজ -->
+            <div id="no-products-msg" class="hidden text-center py-16 bg-white rounded-2xl border border-slate-200">
+                <i class="fa-solid fa-box-open text-4xl text-slate-300 mb-3"></i>
+                <h3 class="text-lg font-bold text-slate-700">কোনো পণ্য পাওয়া যায়নি</h3>
+                <p class="text-slate-500 text-sm mt-1">অন্য কোনো নাম দিয়ে খুঁজুন অথবা "সব পণ্য" নির্বাচন করুন।</p>
+            </div>
+        </section>
+
+        <!-- অর্ডার / বুকিং ফর্ম সেকশন (Order Form) -->
+        <section id="order-section" class="py-14 md:py-20 bg-emerald-950/5 border-y border-slate-200">
+            <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="bg-white rounded-3xl shadow-xl border border-slate-200 overflow-hidden">
+                    <div class="bg-agro-dark px-6 py-7 sm:px-10 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <h2 class="text-2xl sm:text-3xl font-bold">পণ্য অর্ডার / বুকিং ফর্ম</h2>
+                            <p class="text-emerald-200 text-sm sm:text-base mt-1">নিচের ফর্মটি পূরণ করুন, আমাদের প্রতিনিধি দ্রুত আপনার সাথে যোগাযোগ করবেন।</p>
+                        </div>
+                        <div class="w-12 h-12 rounded-2xl bg-amber-500/20 text-amber-400 flex items-center justify-center text-2xl shrink-0">
+                            <i class="fa-solid fa-truck-fast"></i>
+                        </div>
+                    </div>
+
+                    <form id="customer-order-form" onsubmit="handleOrderSubmit(event)" class="p-6 sm:p-10 space-y-6">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                            <!-- কাস্টমারের নাম -->
+                            <div>
+                                <label for="cust-name" class="block text-sm font-semibold text-slate-700 mb-1.5">আপনার নাম <span class="text-red-500">*</span></label>
+                                <input type="text" id="cust-name" required placeholder="যেমন: মোঃ আব্দুল করিম" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-agro-primary focus:ring-2 focus:ring-agro-primary/20 outline-none">
+                            </div>
+
+                            <!-- মোবাইল নম্বর -->
+                            <div>
+                                <label for="cust-phone" class="block text-sm font-semibold text-slate-700 mb-1.5">মোবাইল নম্বর <span class="text-red-500">*</span></label>
+                                <input type="tel" id="cust-phone" required placeholder="যেমন: 017XXXXXXXX" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-agro-primary focus:ring-2 focus:ring-agro-primary/20 outline-none">
+                            </div>
+                        </div>
+
+                        <!-- ঠিকানা / গ্রাম -->
+                        <div>
+                            <label for="cust-address" class="block text-sm font-semibold text-slate-700 mb-1.5">গ্রাম / বাজার / সম্পূর্ণ ঠিকানা <span class="text-red-500">*</span></label>
+                            <input type="text" id="cust-address" required placeholder="যেমন: গ্রাম- উত্তরপাড়া, ইউনিয়ন- ... " class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-agro-primary focus:ring-2 focus:ring-agro-primary/20 outline-none">
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
+                            <!-- পণ্য নির্বাচন -->
+                            <div class="sm:col-span-2">
+                                <label for="order-product" class="block text-sm font-semibold text-slate-700 mb-1.5">পণ্য নির্বাচন করুন (স্টকে থাকা পণ্য) <span class="text-red-500">*</span></label>
+                                <select id="order-product" onchange="updateOrderEstimate()" required class="w-full px-4 py-3 rounded-xl border border-slate-300 bg-white focus:border-agro-primary focus:ring-2 focus:ring-agro-primary/20 outline-none">
+                                    <!-- ডাইনামিকভাবে পপুলেট হবে -->
+                                </select>
+                            </div>
+
+                            <!-- পরিমাণ -->
+                            <div>
+                                <label for="order-qty" class="block text-sm font-semibold text-slate-700 mb-1.5">পরিমাণ (বস্তা/বোতল/প্যাকেট) <span class="text-red-500">*</span></label>
+                                <input type="number" id="order-qty" min="1" max="500" value="1" oninput="updateOrderEstimate()" required class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-agro-primary focus:ring-2 focus:ring-agro-primary/20 outline-none">
+                            </div>
+                        </div>
+
+                        <!-- আনুমানিক মোট মূল্য বক্স -->
+                        <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                            <div class="text-sm text-amber-900">
+                                <span class="font-semibold">আনুমানিক সর্বমোট মূল্য:</span>
+                                <span class="text-xs block sm:inline text-amber-700">(পণ্য হাতে পেয়ে মূল্য পরিশোধের সুবিধা রয়েছে)</span>
+                            </div>
+                            <div class="text-2xl font-bold text-agro-dark" id="order-total-preview">৳ ০</div>
+                        </div>
+
+                        <button type="submit" class="w-full py-4 rounded-xl bg-agro-dark hover:bg-agro-primary text-white font-bold text-lg shadow-lg transition flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-paper-plane text-amber-400"></i>
+                            <span>অর্ডার নিশ্চিত করুন</span>
+                        </button>
+                    </form>
+
+                    <!-- অর্ডার সফল মেসেজ বক্স -->
+                    <div id="order-success-banner" class="hidden mx-6 sm:mx-10 mb-8 p-5 rounded-2xl bg-emerald-50 border border-emerald-300 text-emerald-900">
+                        <div class="flex items-start gap-3">
+                            <i class="fa-solid fa-circle-check text-2xl text-emerald-600 mt-0.5"></i>
+                            <div>
+                                <h4 class="font-bold text-lg">আপনার অর্ডারটি সফলভাবে গৃহীত হয়েছে!</h4>
+                                <p id="order-success-details" class="text-sm mt-1 text-emerald-800"></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- আমাদের সম্পর্কে ও যোগাযোগ সেকশন (About & Contact) -->
+        <section id="about" class="py-14 md:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-10 items-start">
+                
+                <!-- আমাদের সম্পর্কে -->
+                <div class="bg-white p-7 sm:p-9 rounded-3xl shadow-sm border border-slate-200 space-y-5">
+                    <span class="text-xs font-bold uppercase tracking-wider text-agro-primary bg-agro-light px-3 py-1 rounded-full">আমাদের পরিচিতি</span>
+                    <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">কেন বেছে নেবেন রুবেল ট্রেডার্স?</h2>
+                    <p class="text-slate-600 leading-relaxed">
+                        কৃষকের হাসিই আমাদের সার্থকতা। দীর্ঘদিন ধরে <strong>রুবেল ট্রেডার্স</strong> সততা ও নিষ্ঠার সাথে এলাকার কৃষক ভাইদের মাঝে সরকারি অনুমোদিত রাসায়নিক সার, জৈব সার এবং দেশি-বিদেশি স্বনামধন্য কোম্পানির কীটনাশক ও ছত্রাকনাশক সরবরাহ করে আসছে।
+                    </p>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
+                        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-100 text-center">
+                            <i class="fa-solid fa-shield-halved text-2xl text-agro-primary mb-2"></i>
+                            <h3 class="font-bold text-slate-800 text-sm">১০০% আসল পণ্য</h3>
+                            <p class="text-xs text-slate-500 mt-1">মেয়াদোত্তীর্ণ বা নকল পণ্যের কোনো স্থান নেই</p>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-100 text-center">
+                            <i class="fa-solid fa-tags text-2xl text-amber-500 mb-2"></i>
+                            <h3 class="font-bold text-slate-800 text-sm">ন্যায্য মূল্য</h3>
+                            <p class="text-xs text-slate-500 mt-1">সরকার নির্ধারিত ও সঠিক খুচরা মূল্য</p>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-100 text-center">
+                            <i class="fa-solid fa-hand-holding-heart text-2xl text-agro-primary mb-2"></i>
+                            <h3 class="font-bold text-slate-800 text-sm">কৃষি পরামর্শ</h3>
+                            <p class="text-xs text-slate-500 mt-1">ফসলের রোগ অনুযায়ী সঠিক ওষুধ নির্বাচন</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- যোগাযোগের তথ্য -->
+                <div id="contact" class="bg-agro-dark text-white p-7 sm:p-9 rounded-3xl shadow-lg space-y-6">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-amber-300 bg-white/10 px-3 py-1 rounded-full">সরাসরি যোগাযোগ</span>
+                        <h2 class="text-2xl sm:text-3xl font-bold mt-3">দোকানের ঠিকানা ও সময়সূচি</h2>
+                    </div>
+
+                    <div class="space-y-4 text-slate-100">
+                        <div class="flex items-start gap-4">
+                            <div class="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center text-amber-400 shrink-0">
+                                <i class="fa-solid fa-user-tie"></i>
+                            </div>
+                            <div>
+                                <p class="text-xs text-emerald-300">প্রোপ্রাইটর</p>
+                                <p class="font-bold text-lg">মোঃ রুবেল</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-start gap-4">
+                            <div class="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center text-amber-400 shrink-0">
+                                <i class="fa-solid fa-location-dot"></i>
+                            </div>
+                            <div>
+                                <p class="text-xs text-emerald-300">দোকানের ঠিকানা</p>
+                                <p class="font-medium">মেইন বাজার রোড (কৃষি অফিস সংলগ্ন), সদর উপজেলা</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-start gap-4">
+                            <div class="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center text-amber-400 shrink-0">
+                                <i class="fa-solid fa-phone"></i>
+                            </div>
+                            <div>
+                                <p class="text-xs text-emerald-300">মোবাইল নম্বর</p>
+                                <p class="font-bold text-lg">০১৭০০-০০০০০০, ০১৮০০-০০০০০০</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-start gap-4">
+                            <div class="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center text-amber-400 shrink-0">
+                                <i class="fa-solid fa-clock"></i>
+                            </div>
+                            <div>
+                                <p class="text-xs text-emerald-300">দোকান খোলা থাকার সময়</p>
+                                <p class="font-medium">প্রতিদিন সকাল ৮:০০ টা থেকে রাত ৯:০০ টা পর্যন্ত</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+    </main>
+
+    <!-- ==================== ২. অ্যাডমিন লগইন ও ড্যাশবোর্ড ভিউ ==================== -->
+    <section id="admin-view" class="hidden flex-grow py-10 bg-slate-100">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+            <!-- ক) অ্যাডমিন লগইন বক্স -->
+            <div id="admin-login-box" class="max-w-md mx-auto my-8 bg-white rounded-3xl shadow-xl border border-slate-200 overflow-hidden">
+                <div class="bg-agro-dark p-6 text-center text-white">
+                    <div class="w-14 h-14 rounded-2xl bg-amber-500/20 text-amber-400 flex items-center justify-center text-2xl mx-auto mb-3">
+                        <i class="fa-solid fa-lock"></i>
+                    </div>
+                    <h2 class="text-2xl font-bold">অ্যাডমিন প্যানেল লগইন</h2>
+                    <p class="text-emerald-200 text-sm mt-1">রুবেল ট্রেডার্স - দোকান পরিচালনা কেন্দ্র</p>
+                </div>
+
+                <form onsubmit="handleAdminLogin(event)" class="p-6 sm:p-8 space-y-5">
+                    <!-- ডেমো লগইন তথ্য নির্দেশিকা -->
+                    <div class="bg-amber-50 border border-amber-200 rounded-xl p-3.5 text-xs sm:text-sm text-amber-900 flex items-center justify-between gap-2">
+                        <div>
+                            <p class="font-bold"><i class="fa-solid fa-circle-info text-amber-600 mr-1"></i> ডেমো লগইন তথ্য:</p>
+                            <p class="mt-0.5">ইউজারনেম: <code class="bg-white px-1.5 py-0.5 rounded font-bold">admin</code> | পাসওয়ার্ড: <code class="bg-white px-1.5 py-0.5 rounded font-bold">1234</code></p>
+                        </div>
+                        <button type="button" onclick="fillDemoLogin()" class="px-2.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs shrink-0 transition">
+                            অটো-ফিল
+                        </button>
+                    </div>
+
+                    <div>
+                        <label for="admin-user" class="block text-sm font-semibold text-slate-700 mb-1.5">ইউজারনেম</label>
+                        <input type="text" id="admin-user" required placeholder="admin" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-agro-primary focus:ring-2 focus:ring-agro-primary/20 outline-none">
+                    </div>
+
+                    <div>
+                        <label for="admin-pass" class="block text-sm font-semibold text-slate-700 mb-1.5">পাসওয়ার্ড</label>
+                        <input type="password" id="admin-pass" required placeholder="••••" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-agro-primary focus:ring-2 focus:ring-agro-primary/20 outline-none">
+                    </div>
+
+                    <p id="login-error-msg" class="hidden text-sm text-red-600 font-medium bg-red-50 p-2.5 rounded-xl border border-red-200">
+                        <i class="fa-solid fa-circle-exclamation mr-1"></i> ইউজারনেম বা পাসওয়ার্ড সঠিক নয়!
+                    </p>
+
+                    <button type="submit" class="w-full py-3.5 rounded-xl bg-agro-dark hover:bg-agro-primary text-white font-bold text-base shadow-md transition">
+                        লগইন করুন
+                    </button>
+                </form>
+            </div>
+
+            <!-- খ) অ্যাডমিন ড্যাশবোর্ড মূল অংশ -->
+            <div id="admin-dashboard-box" class="hidden space-y-8">
+                
+                <!-- ড্যাশবোর্ড হেডার বার -->
+                <div class="bg-white p-5 sm:p-6 rounded-2xl shadow-sm border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <h1 class="text-2xl sm:text-3xl font-bold text-slate-900">অ্যাডমিন ড্যাশবোর্ড</h1>
+                        <p class="text-slate-500 text-sm mt-0.5">স্বাগতম, মোঃ রুবেল — এখান থেকে আপনার দোকানের পণ্য ও অর্ডার পরিচালনা করুন</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-3">
+                        <button onclick="confirmResetDemoData()" class="px-4 py-2.5 rounded-xl border border-slate-300 hover:bg-slate-100 text-slate-700 font-semibold text-sm transition flex items-center gap-2">
+                            <i class="fa-solid fa-rotate-left"></i>
+                            <span>ডেমো ডেটা রিসেট</span>
+                        </button>
+                        <button onclick="handleAdminLogout()" class="px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-semibold text-sm transition flex items-center gap-2">
+                            <i class="fa-solid fa-right-from-bracket"></i>
+                            <span>লগআউট</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- ড্যাশবোর্ড ওভারভিউ সামারি কার্ডস -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                    <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-slate-500">মোট পণ্য</p>
+                            <h3 id="stat-total-products" class="text-3xl font-bold text-slate-900 mt-1">০</h3>
+                        </div>
+                        <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-agro-primary flex items-center justify-center text-xl">
+                            <i class="fa-solid fa-boxes-stacked"></i>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-slate-500">স্টকে আছে</p>
+                            <h3 id="stat-instock-products" class="text-3xl font-bold text-emerald-600 mt-1">০</h3>
+                        </div>
+                        <div class="w-12 h-12 rounded-2xl bg-green-100 text-green-600 flex items-center justify-center text-xl">
+                            <i class="fa-solid fa-circle-check"></i>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-slate-500">মোট অর্ডার</p>
+                            <h3 id="stat-total-orders" class="text-3xl font-bold text-slate-900 mt-1">০</h3>
+                        </div>
+                        <div class="w-12 h-12 rounded-2xl bg-blue-100 text-blue-600 flex items-center justify-center text-xl">
+                            <i class="fa-solid fa-cart-shopping"></i>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-slate-500">পেন্ডিং অর্ডার</p>
+                            <h3 id="stat-pending-orders" class="text-3xl font-bold text-amber-600 mt-1">০</h3>
+                        </div>
+                        <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-xl">
+                            <i class="fa-solid fa-hourglass-half"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ট্যাব নেভিগেশন (পণ্য ম্যানেজমেন্ট বনাম অর্ডার ম্যানেজমেন্ট) -->
+                <div class="flex gap-3 border-b border-slate-300 pb-3">
+                    <button id="tab-products-btn" onclick="switchAdminTab('products')" class="px-5 py-2.5 rounded-xl bg-agro-dark text-white font-bold text-sm shadow-sm transition flex items-center gap-2">
+                        <i class="fa-solid fa-seedling"></i>
+                        <span>পণ্য ম্যানেজমেন্ট</span>
+                    </button>
+                    <button id="tab-orders-btn" onclick="switchAdminTab('orders')" class="px-5 py-2.5 rounded-xl bg-white text-slate-700 hover:bg-slate-200 font-bold text-sm border border-slate-200 transition flex items-center gap-2">
+                        <i class="fa-solid fa-clipboard-list"></i>
+                        <span>অর্ডার ম্যানেজমেন্ট</span>
+                        <span id="pending-badge-count" class="ml-1 px-2 py-0.5 text-xs rounded-full bg-amber-500 text-slate-950 font-bold">0</span>
+                    </button>
+                </div>
+
+                <!-- ট্যাব ১: পণ্য ম্যানেজমেন্ট (CRUD) -->
+                <div id="admin-products-tab" class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                    
+                    <!-- নতুন পণ্য যোগ / এডিট ফর্ম -->
+                    <div class="lg:col-span-4 bg-white p-6 rounded-2xl shadow-sm border border-slate-200 sticky top-24">
+                        <h3 id="product-form-title" class="text-xl font-bold text-slate-900 mb-4 flex items-center gap-2">
+                            <i class="fa-solid fa-plus-circle text-agro-primary"></i>
+                            <span>নতুন পণ্য যোগ করুন</span>
+                        </h3>
+
+                        <form id="admin-product-form" onsubmit="handleSaveProduct(event)" class="space-y-4">
+                            <input type="hidden" id="edit-product-id">
+
+                            <div>
+                                <label class="block text-sm font-semibold text-slate-700 mb-1">পণ্যের নাম <span class="text-red-500">*</span></label>
+                                <input type="text" id="prod-name" required placeholder="যেমন: ইউরিয়া সার" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-agro-primary outline-none text-sm">
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-sm font-semibold text-slate-700 mb-1">ক্যাটাগরি <span class="text-red-500">*</span></label>
+                                    <select id="prod-category" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white focus:border-agro-primary outline-none text-sm">
+                                        <option value="রাসায়নিক সার">রাসায়নিক সার</option>
+                                        <option value="কীটনাশক">কীটনাশক</option>
+                                        <option value="ছত্রাকনাশক">ছত্রাকনাশক</option>
+                                        <option value="জৈব সার">জৈব সার</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-semibold text-slate-700 mb-1">প্যাক সাইজ <span class="text-red-500">*</span></label>
+                                    <input type="text" id="prod-pack" required placeholder="যেমন: ৫০ কেজি বস্তা" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-agro-primary outline-none text-sm">
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-sm font-semibold text-slate-700 mb-1">দাম (টাকায়) <span class="text-red-500">*</span></label>
+                                    <input type="number" id="prod-price" min="1" required placeholder="যেমন: ১৩৫০" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-agro-primary outline-none text-sm">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-semibold text-slate-700 mb-1">স্টক স্ট্যাটাস <span class="text-red-500">*</span></label>
+                                    <select id="prod-stock" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white focus:border-agro-primary outline-none text-sm">
+                                        <option value="in_stock">স্টকে আছে (In Stock)</option>
+                                        <option value="out_of_stock">স্টক শেষ (Out of Stock)</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-semibold text-slate-700 mb-1">ছবির URL (ঐচ্ছিক)</label>
+                                <input type="url" id="prod-image" placeholder="https://example.com/image.jpg" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-agro-primary outline-none text-sm">
+                                <p class="text-xs text-slate-400 mt-1">ফাঁকা রাখলে ক্যাটাগরি অনুযায়ী সুন্দর আইকন দেখাবে।</p>
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-semibold text-slate-700 mb-1">ব্যবহারবিধি / সংক্ষিপ্ত বিবরণ</label>
+                                <textarea id="prod-desc" rows="2" placeholder="যেমন: ধান ও সবজির দ্রুত বৃদ্ধির জন্য উপযোগী।" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:border-agro-primary outline-none text-sm"></textarea>
+                            </div>
+
+                            <div class="flex gap-2 pt-2">
+                                <button type="submit" id="save-product-btn" class="flex-1 py-3 rounded-xl bg-agro-dark hover:bg-agro-primary text-white font-bold text-sm shadow transition">
+                                    পণ্য সংরক্ষণ করুন
+                                </button>
+                                <button type="button" id="cancel-edit-btn" onclick="resetProductForm()" class="hidden px-4 py-3 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-100 font-semibold text-sm transition">
+                                    বাতিল
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- পণ্যের তালিকা টেবিল -->
+                    <div class="lg:col-span-8 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                        <div class="p-5 border-b border-slate-200 flex justify-between items-center">
+                            <h3 class="text-lg font-bold text-slate-900">সকল পণ্যের তালিকা</h3>
+                            <span class="text-xs text-slate-500">তথ্য পরিবর্তন বা স্টক আপডেট করুন</span>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-50 border-b border-slate-200 text-xs uppercase text-slate-600">
+                                        <th class="py-3.5 px-4 font-bold">পণ্য</th>
+                                        <th class="py-3.5 px-4 font-bold">ক্যাটাগরি</th>
+                                        <th class="py-3.5 px-4 font-bold">দাম</th>
+                                        <th class="py-3.5 px-4 font-bold">স্টক</th>
+                                        <th class="py-3.5 px-4 font-bold text-right">অ্যাকশন</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="admin-products-tbody" class="divide-y divide-slate-100 text-sm">
+                                    <!-- জাভাস্ক্রিপ্ট দিয়ে লোড হবে -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ট্যাব ২: অর্ডার ম্যানেজমেন্ট -->
+                <div id="admin-orders-tab" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                    <div class="p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div>
+                            <h3 class="text-lg font-bold text-slate-900">কাস্টমারদের অর্ডার তালিকা</h3>
+                            <p class="text-xs text-slate-500">অর্ডারের অবস্থা (Pending / Confirmed / Delivered) পরিবর্তন করুন</p>
+                        </div>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 border-b border-slate-200 text-xs uppercase text-slate-600">
+                                    <th class="py-3.5 px-4 font-bold">অর্ডার আইডি ও তারিখ</th>
+                                    <th class="py-3.5 px-4 font-bold">কাস্টমার ও ঠিকানা</th>
+                                    <th class="py-3.5 px-4 font-bold">পণ্যের বিবরণ</th>
+                                    <th class="py-3.5 px-4 font-bold">মোট মূল্য</th>
+                                    <th class="py-3.5 px-4 font-bold">স্ট্যাটাস পরিবর্তন</th>
+                                    <th class="py-3.5 px-4 font-bold text-right">মুছুন</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-orders-tbody" class="divide-y divide-slate-100 text-sm">
+                                <!-- জাভাস্ক্রিপ্ট দিয়ে লোড হবে -->
+                            </tbody>
+                        </table>
+                    </div>
+                    <div id="no-orders-msg" class="hidden text-center py-12 text-slate-500">
+                        <i class="fa-solid fa-inbox text-3xl text-slate-300 mb-2"></i>
+                        <p>এখনও কোনো অর্ডার জমা পড়েনি।</p>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== ফুটার (Footer) ==================== -->
+    <footer class="bg-slate-900 text-slate-300 border-t border-slate-800 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row justify-between items-center gap-4 text-sm">
+            <div class="flex items-center gap-2.5">
+                <i class="fa-solid fa-seedling text-amber-400 text-lg"></i>
+                <span class="font-bold text-white text-base">রুবেল ট্রেডার্স</span>
+                <span class="text-slate-500">|</span>
+                <span>কীটনাশক ও রাসায়নিক সার</span>
+            </div>
+            <p class="text-slate-400 text-center sm:text-right">
+                © ২০২৬ রুবেল ট্রেডার্স। সর্বস্বত্ব সংরক্ষিত। কৃষকের উন্নয়নে সর্বদা নিয়োজিত।
+            </p>
+        </div>
+    </footer>
+
+    <!-- ==================== জাভাস্ক্রিপ্ট লজিক ==================== -->
+    <script>
+        // localStorage কী (Keys)
+        const STORAGE_KEYS = {
+            PRODUCTS: 'rubel_traders_products_v1',
+            ORDERS: 'rubel_traders_orders_v1',
+            ADMIN_AUTH: 'rubel_traders_admin_logged_in'
+        };
+
+        // ডিফল্ট নমুনা পণ্য (প্রথমবার লোড হলে সেভ হবে)
+        const DEFAULT_PRODUCTS = [
+            {
+                id: 'prod-1',
+                name: 'ইউরিয়া সার (দানাদার)',
+                category: 'রাসায়নিক সার',
+                packSize: '৫০ কেজি বস্তা',
+                price: 1350,
+                stock: 'in_stock',
+                image: '',
+                description: 'ধান, গম, ভুট্টা ও সবজির দ্রুত বৃদ্ধি ও সবুজ পাতার জন্য নাইট্রোজেন সমৃদ্ধ সার।'
+            },
+            {
+                id: 'prod-2',
+                name: 'টিএসপি (TSP) সার',
+                category: 'রাসায়নিক সার',
+                packSize: '৫০ কেজি বস্তা',
+                price: 1350,
+                stock: 'in_stock',
+                image: '',
+                description: 'ফসলের শিকড় মজবুত করতে এবং সময়মতো ফুল ও ফল ধরতে ফসফরাস সমৃদ্ধ সার।'
+            },
+            {
+                id: 'prod-3',
+                name: 'এমওপি (MOP) পটাশ সার',
+                category: 'রাসায়নিক সার',
+                packSize: '৫০ কেজি বস্তা',
+                price: 1000,
+                stock: 'in_stock',
+                image: '',
+                description: 'ফসলের রোগ প্রতিরোধ ক্ষমতা বাড়াতে এবং দানা পুষ্ট করতে কার্যকরী পটাশ সার।'
+            },
+            {
+                id: 'prod-4',
+                name: 'সাইপারমেথ্রিন ১০ ইসি',
+                category: 'কীটনাশক',
+                packSize: '১০০ মি.লি.',
+                price: 180,
+                stock: 'in_stock',
+                image: '',
+                description: 'সবজি ও ধানের মাজরা পোকা, ফল ছিদ্রকারী ও পাতা মোড়ানো পোকা দমনে অত্যন্ত কার্যকর।'
+            },
+            {
+                id: 'prod-5',
+                name: 'ম্যানকোজেব ৮০ ডব্লিউপি',
+                category: 'ছত্রাকনাশক',
+                packSize: '৫০০ গ্রাম',
+                price: 420,
+                stock: 'in_stock',
+                image: '',
+                description: 'আলু ও টমেটোর মড়ক রোগ (লেট ব্লাইট) এবং পাতার দাগ রোগ প্রতিরোধে সেরা ছত্রাকনাশক।'
+            },
+            {
+                id: 'prod-6',
+                name: 'ভার্মি কম্পোস্ট (কেঁচো সার)',
+                category: 'জৈব সার',
+                packSize: '৪০ কেজি বস্তা',
+                price: 600,
+                stock: 'out_of_stock',
+                image: '',
+                description: 'মাটির উর্বরতা শক্তি বৃদ্ধি ও জৈব পদার্থের ঘাটতি পূরণে শতভাগ প্রাকৃতিক জৈব সার।'
+            }
+        ];
+
+        // ডিফল্ট নমুনা অর্ডার
+        const DEFAULT_ORDERS = [
+            {
+                id: 'ORD-1001',
+                customerName: 'মোঃ রফিকুল ইসলাম',
+                phone: '01711-223344',
+                address: 'গ্রাম: সোনাপুর, ইউনিয়ন: সদর',
+                productId: 'prod-1',
+                productName: 'ইউরিয়া সার (দানাদার) (৫০ কেজি বস্তা)',
+                unitPrice: 1350,
+                quantity: 2,
+                totalPrice: 2700,
+                status: 'Pending',
+                date: '১২ ডিসেম্বর ২০২৬'
+            },
+            {
+                id: 'ORD-1002',
+                customerName: 'শ্রী সুবল চন্দ্র দাস',
+                phone: '01819-556677',
+                address: 'পূর্বপাড়া বাজার সংলগ্ন',
+                productId: 'prod-4',
+                productName: 'সাইপারমেথ্রিন ১০ ইসি (১০০ মি.লি.)',
+                unitPrice: 180,
+                quantity: 3,
+                totalPrice: 540,
+                status: 'Confirmed',
+                date: '১১ ডিসেম্বর ২০২৬'
+            }
+        ];
+
+        // অ্যাপ্লিকেশন স্টেট
+        let products = [];
+        let orders = [];
+        let activeCategory = 'সব পণ্য';
+        let isAdminLoggedIn = false;
+
+        // ==================== ইনিশিয়ালাইজেশন ====================
+        document.addEventListener('DOMContentLoaded', () => {
+            loadDataFromStorage();
+            checkAdminSession();
+            renderCustomerProducts();
+            populateOrderDropdown();
+            renderAdminDashboard();
+        });
+
+        // localStorage থেকে ডেটা লোড করা
+        function loadDataFromStorage() {
+            const savedProducts = localStorage.getItem(STORAGE_KEYS.PRODUCTS);
+            const savedOrders = localStorage.getItem(STORAGE_KEYS.ORDERS);
+
+            if (savedProducts) {
+                products = JSON.parse(savedProducts);
+            } else {
+                products = [...DEFAULT_PRODUCTS];
+                saveProducts();
+            }
+
+            if (savedOrders) {
+                orders = JSON.parse(savedOrders);
+            } else {
+                orders = [...DEFAULT_ORDERS];
+                saveOrders();
+            }
+        }
+
+        function saveProducts() {
+            localStorage.setItem(STORAGE_KEYS.PRODUCTS, JSON.stringify(products));
+        }
+
+        function saveOrders() {
+            localStorage.setItem(STORAGE_KEYS.ORDERS, JSON.stringify(orders));
+        }
+
+        // ইংরেজি সংখ্যাকে বাংলা সংখ্যায় রূপান্তর করার হেল্পার
+        function toBanglaNumber(num) {
+            const banglaDigits = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
+            return num.toString().replace(/\d/g, d => banglaDigits[d]);
+        }
+
+        // টোস্ট নোটিফিকেশন দেখানো
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const bgColor = type === 'error' ? 'bg-red-600' : (type === 'warning' ? 'bg-amber-600' : 'bg-agro-dark');
+            const icon = type === 'error' ? 'fa-circle-xmark' : (type === 'warning' ? 'fa-triangle-exclamation' : 'fa-circle-check');
+
+            toast.className = `${bgColor} text-white px-4 py-3.5 rounded-xl shadow-lg flex items-center gap-3 pointer-events-auto transform transition-all duration-300 translate-y-2 opacity-0`;
+            toast.innerHTML = `
+                <i class="fa-solid ${icon} text-lg text-amber-300 shrink-0"></i>
+                <span class="text-sm font-medium">${message}</span>
+            `;
+
+            container.appendChild(toast);
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+        // কাস্টম কনফার্মেশন ডায়ালগ
+        function showConfirmDialog(title, message, onConfirm) {
+            const modal = document.getElementById('confirm-modal');
+            document.getElementById('confirm-title').textContent = title;
+            document.getElementById('confirm-message').textContent = message;
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+
+            const okBtn = document.getElementById('confirm-ok-btn');
+            const cancelBtn = document.getElementById('confirm-cancel-btn');
+
+            const cleanup = () => {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+                okBtn.onclick = null;
+                cancelBtn.onclick = null;
+            };
+
+            okBtn.onclick = () => {
+                cleanup();
+                onConfirm();
+            };
+            cancelBtn.onclick = cleanup;
+        }
+
+        // ==================== ভিউ এবং নেভিগেশন ম্যানেজমেন্ট ====================
+        function switchView(viewName) {
+            const customerView = document.getElementById('customer-view');
+            const adminView = document.getElementById('admin-view');
+            const desktopNav = document.getElementById('desktop-nav');
+            const backBtn = document.getElementById('back-to-shop-btn');
+            const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+
+            if (viewName === 'admin') {
+                customerView.classList.add('hidden');
+                adminView.classList.remove('hidden');
+                desktopNav.classList.add('hidden');
+                mobileMenuBtn.classList.add('hidden');
+                backBtn.classList.remove('hidden');
+                backBtn.classList.add('flex');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            } else {
+                adminView.classList.add('hidden');
+                customerView.classList.remove('hidden');
+                desktopNav.classList.remove('hidden');
+                mobileMenuBtn.classList.remove('hidden');
+                backBtn.classList.add('hidden');
+                backBtn.classList.remove('flex');
+                renderCustomerProducts();
+                populateOrderDropdown();
+            }
+        }
+
+        function navigateCustomerSection(sectionId) {
+            switchView('customer');
+            setTimeout(() => {
+                const el = document.getElementById(sectionId);
+                if (el) el.scrollIntoView({ behavior: 'smooth' });
+            }, 50);
+        }
+
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+        }
+
+        function handleAdminNavClick() {
+            switchView('admin');
+        }
+
+        // ==================== কাস্টমার প্রোডাক্ট রেন্ডারিং ও ফিল্টার ====================
+        function setCategoryFilter(category) {
+            activeCategory = category;
+            document.querySelectorAll('.cat-btn').forEach(btn => {
+                if (btn.dataset.cat === category) {
+                    btn.classList.remove('bg-slate-100', 'text-slate-700', 'hover:bg-slate-200');
+                    btn.classList.add('bg-agro-dark', 'text-white');
+                } else {
+                    btn.classList.remove('bg-agro-dark', 'text-white');
+                    btn.classList.add('bg-slate-100', 'text-slate-700', 'hover:bg-slate-200');
+                }
+            });
+            renderCustomerProducts();
+        }
+
+        // ক্যাটাগরি অনুযায়ী ভিজ্যুয়াল আইকন ও ব্যাকগ্রাউন্ড জেনারেটর
+        function getCategoryVisual(category) {
+            switch (category) {
+                case 'রাসায়নিক সার':
+                    return { icon: 'fa-sack-dollar', bg: 'from-emerald-100 to-green-50', color: 'text-emerald-700', badge: 'bg-emerald-100 text-emerald-800' };
+                case 'কীটনাশক':
+                    return { icon: 'fa-spray-can-sparkles', bg: 'from-amber-100 to-yellow-50', color: 'text-amber-700', badge: 'bg-amber-100 text-amber-800' };
+                case 'ছত্রাকনাশক':
+                    return { icon: 'fa-shield-virus', bg: 'from-blue-100 to-sky-50', color: 'text-blue-700', badge: 'bg-blue-100 text-blue-800' };
+                case 'জৈব সার':
+                    return { icon: 'fa-leaf', bg: 'from-lime-100 to-green-50', color: 'text-lime-700', badge: 'bg-lime-100 text-lime-800' };
+                default:
+                    return { icon: 'fa-seedling', bg: 'from-slate-100 to-slate-50', color: 'text-slate-700', badge: 'bg-slate-100 text-slate-800' };
+            }
+        }
+
+        function renderCustomerProducts() {
+            const grid = document.getElementById('products-grid');
+            const emptyMsg = document.getElementById('no-products-msg');
+            const searchQuery = document.getElementById('product-search').value.trim().toLowerCase();
+
+            const filtered = products.filter(p => {
+                const matchesCategory = activeCategory === 'সব পণ্য' || p.category === activeCategory;
+                const matchesSearch = p.name.toLowerCase().includes(searchQuery) ||
+                                      p.category.toLowerCase().includes(searchQuery) ||
+                                      (p.description && p.description.toLowerCase().includes(searchQuery));
+                return matchesCategory && matchesSearch;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                emptyMsg.classList.remove('hidden');
+                return;
+            }
+
+            emptyMsg.classList.add('hidden');
+            grid.innerHTML = filtered.map(product => {
+                const visual = getCategoryVisual(product.category);
+                const isInStock = product.stock === 'in_stock';
+                const stockBadge = isInStock
+                    ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-green-100 text-green-800"><span class="w-1.5 h-1.5 rounded-full bg-green-600"></span>স্টকে আছে</span>`
+                    : `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-red-100 text-red-700"><span class="w-1.5 h-1.5 rounded-full bg-red-600"></span>স্টক শেষ</span>`;
+
+                const imageArea = product.image
+                    ? `<img src="${product.image}" alt="${product.name}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" class="w-full h-44 object-cover">
+                       <div class="hidden w-full h-44 bg-gradient-to-br ${visual.bg} items-center justify-center flex-col gap-2">
+                           <i class="fa-solid ${visual.icon} text-4xl ${visual.color}"></i>
+                           <span class="text-xs font-semibold ${visual.color}">${product.category}</span>
+                       </div>`
+                    : `<div class="w-full h-44 bg-gradient-to-br ${visual.bg} flex items-center justify-center flex-col gap-2">
+                           <i class="fa-solid ${visual.icon} text-5xl ${visual.color} opacity-90"></i>
+                           <span class="text-xs font-semibold ${visual.color}">${product.packSize}</span>
+                       </div>`;
+
+                return `
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition overflow-hidden flex flex-col justify-between">
+                        <div>
+                            <div class="relative">
+                                ${imageArea}
+                                <span class="absolute top-3 left-3 px-3 py-1 rounded-lg text-xs font-bold shadow-sm ${visual.badge}">
+                                    ${product.category}
+                                </span>
+                                <div class="absolute top-3 right-3">
+                                    ${stockBadge}
+                                </div>
+                            </div>
+
+                            <div class="p-5">
+                                <div class="flex justify-between items-start gap-2">
+                                    <h3 class="text-lg font-bold text-slate-900 leading-snug">${product.name}</h3>
+                                </div>
+                                <p class="text-xs font-semibold text-amber-700 bg-amber-50 inline-block px-2.5 py-0.5 rounded-md border border-amber-200/70 mt-1.5">
+                                    পরিমাণ: ${product.packSize}
+                                </p>
+                                <p class="text-sm text-slate-600 mt-2.5 line-clamp-2 leading-relaxed">
+                                    ${product.description || 'উন্নত মানের অনুমোদিত কৃষি উপকরণ।'}
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="px-5 pb-5 pt-3 border-t border-slate-100 flex items-center justify-between gap-3">
+                            <div>
+                                <span class="text-xs text-slate-500 block">মূল্য</span>
+                                <span class="text-xl font-bold text-agro-dark">৳ ${toBanglaNumber(product.price)}</span>
+                            </div>
+
+                            <button onclick="selectProductForOrder('${product.id}')" ${!isInStock ? 'disabled' : ''} class="px-4 py-2.5 rounded-xl font-bold text-sm transition flex items-center gap-2 ${isInStock ? 'bg-agro-dark hover:bg-agro-primary text-white shadow-sm' : 'bg-slate-200 text-slate-400 cursor-not-allowed'}">
+                                <i class="fa-solid fa-cart-plus"></i>
+                                <span>${isInStock ? 'অর্ডার করুন' : 'স্টক নেই'}</span>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // ==================== অর্ডার ফর্ম লজিক ====================
+        function populateOrderDropdown() {
+            const select = document.getElementById('order-product');
+            const inStockProducts = products.filter(p => p.stock === 'in_stock');
+
+            if (inStockProducts.length === 0) {
+                select.innerHTML = `<option value="">বর্তমানে কোনো পণ্য স্টকে নেই</option>`;
+                updateOrderEstimate();
+                return;
+            }
+
+            select.innerHTML = inStockProducts.map(p => `
+                <option value="${p.id}">${p.name} (${p.packSize}) — ৳ ${toBanglaNumber(p.price)}</option>
+            `).join('');
+            updateOrderEstimate();
+        }
+
+        function selectProductForOrder(productId) {
+            const select = document.getElementById('order-product');
+            select.value = productId;
+            updateOrderEstimate();
+            document.getElementById('order-section').scrollIntoView({ behavior: 'smooth' });
+            showToast('পণ্যটি অর্ডার ফর্মে যুক্ত হয়েছে। নিচে আপনার তথ্য দিন।');
+        }
+
+        function updateOrderEstimate() {
+            const productId = document.getElementById('order-product').value;
+            const qty = parseInt(document.getElementById('order-qty').value) || 0;
+            const product = products.find(p => p.id === productId);
+            const totalEl = document.getElem
